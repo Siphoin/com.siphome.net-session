@@ -19,6 +19,7 @@ namespace Siphome.NetSession.Demo
     /// </summary>
     public sealed class NetSessionSandboxHost : MonoBehaviour
     {
+        [SerializeField] private bool _autoStartDedicatedServer = true;
         private struct SandboxMoveCommand : INetworkMessage
         {
             public float TargetX;
@@ -35,6 +36,8 @@ namespace Siphome.NetSession.Demo
                 TargetX = reader.ReadSingle();
                 TargetZ = reader.ReadSingle();
             }
+
+
         }
 
         private struct SandboxUnitSnapshotMsg : INetworkMessage
@@ -357,7 +360,59 @@ namespace Siphome.NetSession.Demo
             ClearClientViews();
             _statusLog = "Disconnected";
         }
+        private void Start()
+        {
+            if (!_autoStartDedicatedServer || _session == null)
+            {
+                return;
+            }
 
+            bool isDedicatedBuild = false;
+#if UNITY_SERVER
+            isDedicatedBuild = true;
+#endif
+            ServerLaunchConfig launch = ServerLaunchConfig.Parse(
+                Environment.GetCommandLineArgs(),
+                isDedicatedBuild,
+                Application.isBatchMode,
+                Application.isEditor);
+
+            if (!launch.ShouldAutoStart)
+            {
+                return;
+            }
+
+            // Cap frame rate on headless server builds to prevent 100% CPU spinning.
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = launch.TickRate;
+
+            _port = launch.Port;
+            _roomName = launch.DefaultRoomName;
+            _maxPlayers = launch.DefaultMaxPlayers;
+
+            bool started = _session.StartServer(new SessionServerConfig
+            {
+                BindAddress = launch.BindAddress,
+                Port = launch.Port
+            });
+
+            if (!started)
+            {
+                Debug.LogError($"Failed to auto-start Dedicated Server on {launch.BindAddress}:{launch.Port}.");
+                return;
+            }
+
+            for (int i = 0; i < launch.AutoCreateRooms; i++)
+            {
+                IRoomInstance room = _session.Rooms.CreateRoom(
+                    new RoomConfig($"{launch.DefaultRoomName}_{i + 1}", launch.DefaultMaxPlayers, launch.AllowJoinInProgress));
+                room.CustomData.Set(new SandboxRoomMetadata { MatchSeed = (int)room.Id.Value * 100 });
+                room.OpenLobby();
+            }
+
+            _statusLog = $"Auto-started Dedicated Server on {launch.BindAddress}:{launch.Port} ({launch.AutoCreateRooms} room(s))";
+            Debug.Log(_statusLog);
+        }
         private void Awake()
         {
             if (_networkManager == null)
