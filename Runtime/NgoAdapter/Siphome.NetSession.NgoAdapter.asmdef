@@ -1,7 +1,12 @@
 {
-    "name": "Siphome.NetSession",
-    "rootNamespace": "Siphome.NetSession",
-    "references": [],
+    "name": "Siphome.NetSession.NgoAdapter",
+    "rootNamespace": "Siphome.NetSession.NgoAdapter",
+    "references": [
+        "Siphome.NetSession.Core",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport",
+        "Unity.Collections"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -1,10 +1,8 @@
 {
-    "name": "Siphome.NetSession.Editor",
-    "rootNamespace": "Siphome.NetSession.Editor",
+    "name": "Siphome.NetSession.Core",
+    "rootNamespace": "Siphome.NetSession.Core",
     "references": [],
-    "includePlatforms": [
-        "Editor"
-    ],
+    "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
@@ -12,5 +10,5 @@
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],
-    "noEngineReferences": false
+    "noEngineReferences": true
 }
