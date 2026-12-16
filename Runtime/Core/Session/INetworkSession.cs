@@ -35,6 +35,23 @@ namespace Siphome.NetSession.Core.Session
         INetworkMessageBus MessageBus { get; }
 
         /// <summary>
+        /// Gets the smoothed round-trip ping to the server in milliseconds for connected clients, or -1 if unavailable.
+        /// </summary>
+        int PingMs { get; }
+
+        /// <summary>
+        /// Raised when the measured client <see cref="PingMs"/> changes.
+        /// </summary>
+        event Action<int> OnPingUpdated;
+
+        /// <summary>
+        /// Attempts to retrieve the current client-to-server ping in milliseconds.
+        /// </summary>
+        /// <param name="pingMs">Outputs the ping in milliseconds when available.</param>
+        /// <returns>True when running as a connected client with a measured RTT sample.</returns>
+        bool TryGetPingMs(out int pingMs);
+
+        /// <summary>
         /// Raised whenever <see cref="ConnectionState"/> changes as (previousState, newState).
         /// </summary>
         event Action<SessionConnectionState, SessionConnectionState> OnConnectionStateChanged;

@@ -486,7 +486,10 @@ namespace Siphome.NetSession.Demo
             }
 
             GUILayout.BeginArea(new Rect(16f, 16f, 380f, Screen.height - 32f), GUI.skin.box);
-            GUILayout.Label($"Role: {_session.Role} | Conn: {_session.ConnectionState} | LocalId: {_session.LocalPlayerId}");
+            string header = _session.Role == SessionRole.Client
+                            ? $"Role: {_session.Role} | Conn: {_session.ConnectionState} | Ping: {FormatPing(_session)}"
+                            : $"Role: {_session.Role} | Conn: {_session.ConnectionState} | LocalId: {_session.LocalPlayerId}";
+            GUILayout.Label(header);
             GUILayout.Label($"Status: {_statusLog}");
 
             GUILayout.BeginHorizontal();
@@ -859,6 +862,11 @@ namespace Siphome.NetSession.Demo
             {
                 _statusLog = ex.Message;
             }
+        }
+
+        private static string FormatPing(INetworkSession session)
+        {
+            return session.TryGetPingMs(out int pingMs) ? $"{pingMs} ms" : "-- ms";
         }
     }
 }

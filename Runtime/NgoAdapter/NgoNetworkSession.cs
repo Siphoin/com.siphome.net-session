@@ -14,12 +14,31 @@ namespace Siphome.NetSession.NgoAdapter
     /// </summary>
     public sealed class NgoNetworkSession : INetworkSession
     {
+        
         private readonly NetworkManager _networkManager;
         private readonly RoomManager _roomManager;
         private readonly NgoPacketTransport _packetTransport;
         private readonly NetworkMessageBus _messageBus;
+        private readonly NetworkPingMonitor _pingMonitor;
         private bool _isDisposed;
+        /// <inheritdoc />
+        public int PingMs => _pingMonitor.CurrentPingMs;
 
+        /// <inheritdoc />
+        public event Action<int> OnPingUpdated;
+
+        /// <inheritdoc />
+        public bool TryGetPingMs(out int pingMs)
+        {
+            if (Role == SessionRole.Client && ConnectionState == SessionConnectionState.Connected && _pingMonitor.HasValidPing)
+            {
+                pingMs = _pingMonitor.CurrentPingMs;
+                return true;
+            }
+
+            pingMs = -1;
+            return false;
+        }
         /// <summary>
         /// Initializes a new <see cref="NgoNetworkSession"/> bound to a dedicated <see cref="NetworkManager"/> instance.
         /// </summary>
@@ -31,6 +50,8 @@ namespace Siphome.NetSession.NgoAdapter
             _roomManager = new RoomManager();
             _packetTransport = new NgoPacketTransport(_networkManager, _roomManager);
             _messageBus = new NetworkMessageBus(_packetTransport, _roomManager, registry);
+            _pingMonitor = new NetworkPingMonitor(_messageBus);
+            _pingMonitor.OnPingUpdated += HandlePingUpdated;
 
             // Disable NGO global scene sync so independent rooms manage their own local scenes/worlds.
             if (_networkManager.NetworkConfig != null)
@@ -177,10 +198,13 @@ namespace Siphome.NetSession.NgoAdapter
         /// <inheritdoc />
         public void Tick(float deltaTime)
         {
-            if (!_isDisposed)
+            if (_isDisposed)
             {
-                _roomManager.TickAll(deltaTime);
+                return;
             }
+
+            _roomManager.TickAll(deltaTime);
+            _pingMonitor.Tick(deltaTime, Role == SessionRole.Client && ConnectionState == SessionConnectionState.Connected);
         }
 
         /// <summary>
@@ -199,6 +223,8 @@ namespace Siphome.NetSession.NgoAdapter
             _messageBus.Dispose();
             _packetTransport.Dispose();
             _roomManager.Dispose();
+            _pingMonitor.OnPingUpdated -= HandlePingUpdated;
+            _pingMonitor.Dispose();
         }
 
         private void ConfigureTransport(string address, ushort port, string listenAddress)
@@ -319,6 +345,22 @@ namespace Siphome.NetSession.NgoAdapter
             SessionConnectionState previous = ConnectionState;
             ConnectionState = next;
             OnConnectionStateChanged?.Invoke(previous, next);
+
+            if (next == SessionConnectionState.Connected && Role == SessionRole.Client)
+            {
+                _pingMonitor.SendPingNow();
+            }
+            else if (next == SessionConnectionState.Disconnected)
+            {
+                _pingMonitor.Reset();
+            }
         }
+
+        private void HandlePingUpdated(int pingMs)
+        {
+            OnPingUpdated?.Invoke(pingMs);
+        }
+
+
     }
 }

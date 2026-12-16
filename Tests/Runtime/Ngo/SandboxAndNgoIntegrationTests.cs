@@ -189,6 +189,11 @@ namespace Siphome.NetSession.NgoTests
                 client.Protocol.ClientRoom.State == RoomState.Lobby);
             Assert.IsFalse(AreAllSyncedPlayersReady(client.Protocol.ClientRoom, true));
 
+            yield return WaitUntil(() => client.Session.TryGetPingMs(out _));
+            Assert.IsTrue(client.Session.TryGetPingMs(out int clientPingMs));
+            Assert.GreaterOrEqual(clientPingMs, 0);
+            Assert.AreEqual(-1, host.Session.PingMs);
+
             // Client leaves room
             client.Protocol.RequestLeaveRoom();
             yield return WaitUntil(() =>
