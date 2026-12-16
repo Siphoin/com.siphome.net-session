@@ -3,7 +3,8 @@
     "rootNamespace": "Siphome.NetSession.Tests",
     "references": [
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Siphome.NetSession.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

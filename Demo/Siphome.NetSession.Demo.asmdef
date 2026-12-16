@@ -1,0 +1,19 @@
+{
+    "name": "Siphome.NetSession.Demo",
+    "rootNamespace": "Siphome.NetSession.Demo",
+    "references": [
+        "Siphome.NetSession.Core",
+        "Siphome.NetSession.NgoAdapter",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
