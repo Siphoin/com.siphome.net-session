@@ -40,7 +40,7 @@ namespace Siphome.NetSession.Core.Rooms
 
         /// <inheritdoc />
         public bool IsLobbyReady { get; internal set; }
-
+        
         /// <inheritdoc />
         public bool IsLoaded { get; internal set; }
 
