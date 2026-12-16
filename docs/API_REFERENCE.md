@@ -724,6 +724,56 @@ Detaches transport listeners and clears all registered handler slots.
 
 ---
 
+## Siphome.NetSession.Core.Messaging — `Runtime/Core/Messaging/NetworkPingMonitor.cs`
+
+### `public sealed class NetworkPingMonitor : IDisposable`
+
+Zero-allocation client-to-server RTT (ping) monitor operating over `INetworkMessageBus`.
+
+#### `public NetworkPingMonitor(INetworkMessageBus messageBus, float probeIntervalSeconds = DefaultProbeIntervalSeconds)` _(Constructor)_
+
+Initializes a new `NetworkPingMonitor` bound to `messageBus`.
+
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `messageBus` | `INetworkMessageBus` | Message bus used to send and receive ping probes. |
+| `probeIntervalSeconds` | `float` | Interval between automatic client probes in seconds. |
+
+#### `public bool HasValidPing { get; private set; }` _(Property)_
+
+Gets a value indicating whether at least one valid RTT sample has been measured.
+
+#### `public int CurrentPingMs { get; private set; }` _(Property)_
+
+Gets the smoothed round-trip time in milliseconds, or -1 if unavailable.
+
+#### `public event Action<int> OnPingUpdated` _(Field)_
+
+Raised when `CurrentPingMs` changes on a client.
+
+#### `public void Tick(float deltaTime, bool isClientActive)` _(Method)_
+
+Advances probe scheduling when running as a connected pure client.
+
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `deltaTime` | `float` | Elapsed time step in seconds. |
+| `isClientActive` | `bool` | True only when the session is a connected pure client. |
+
+#### `public void SendPingNow()` _(Method)_
+
+Immediately transmits an unreliable ping probe to the server.
+
+#### `public void Reset()` _(Method)_
+
+Clears cached ping state (e.g. on disconnect).
+
+#### `public void Dispose()` _(Method)_
+
+Detaches message handlers from the bus.
+
+---
+
 ## Siphome.NetSession.Core.Messaging — `Runtime/Core/Messaging/PacketDelivery.cs`
 
 ### `public enum PacketDelivery`
@@ -1627,6 +1677,24 @@ Gets the multi-room service managing rooms and player-to-room routing.
 
 Gets the typed zero-allocation binary message bus.
 
+#### `int PingMs { get; }` _(Property)_
+
+Gets the smoothed round-trip ping to the server in milliseconds for connected clients, or -1 if unavailable.
+
+#### `event Action<int> OnPingUpdated` _(Field)_
+
+Raised when the measured client `PingMs` changes.
+
+#### `bool TryGetPingMs(out int pingMs)` _(Method)_
+
+Attempts to retrieve the current client-to-server ping in milliseconds.
+
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `pingMs` | `out int` | Outputs the ping in milliseconds when available. |
+
+- **Returns:** True when running as a connected client with a measured RTT sample.
+
 #### `event Action<SessionConnectionState, SessionConnectionState> OnConnectionStateChanged` _(Field)_
 
 Raised whenever `ConnectionState` changes as (previousState, newState).
@@ -1773,6 +1841,59 @@ Gets the server port associated with this lobby entry.
 
 ---
 
+## Siphome.NetSession.Core.Session — `Runtime/Core/Session/ServerLaunchConfig.cs`
+
+### `public sealed class ServerLaunchConfig`
+
+Parsed startup parameters controlling Dedicated Server auto-launch and initial room provisioning.
+
+#### `public bool ShouldAutoStart { get; private set; }` _(Property)_
+
+Gets a value indicating whether the process should automatically start as a Dedicated Server.
+
+#### `public string BindAddress { get; private set; }` _(Property)_
+
+Gets the IP address to bind the server socket to.
+
+#### `public ushort Port { get; private set; }` _(Property)_
+
+Gets the UDP listen port.
+
+#### `public int TickRate { get; private set; }` _(Property)_
+
+Gets the target server simulation tick rate in Hz.
+
+#### `public int AutoCreateRooms { get; private set; }` _(Property)_
+
+Gets the number of initial lobby rooms to pre-create on startup.
+
+#### `public string DefaultRoomName { get; private set; }` _(Property)_
+
+Gets the base display name used for auto-created rooms.
+
+#### `public int DefaultMaxPlayers { get; private set; }` _(Property)_
+
+Gets the maximum players per auto-created room.
+
+#### `public bool AllowJoinInProgress { get; private set; }` _(Property)_
+
+Gets a value indicating whether auto-created rooms allow joining mid-match.
+
+#### `public static ServerLaunchConfig Parse(string[] args, bool isDedicatedServerBuild, bool isBatchMode, bool isEditor)` _(Method)_
+
+Parses runtime environment flags and command-line arguments into a `ServerLaunchConfig`.
+
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `args` | `string[]` | Command-line arguments (e.g. `Environment.GetCommandLineArgs`). |
+| `isDedicatedServerBuild` | `bool` | True when compiled with Unity's Dedicated Server target (`UNITY_SERVER`). |
+| `isBatchMode` | `bool` | True when running in headless batch mode. |
+| `isEditor` | `bool` | True when running inside the Unity Editor. |
+
+- **Returns:** Populated `ServerLaunchConfig`.
+
+---
+
 ## Siphome.NetSession.Core.Session — `Runtime/Core/Session/SessionConfigs.cs`
 
 ### `public sealed class SessionHostConfig`
@@ -1886,6 +2007,18 @@ _(Inherits interface/base documentation)_
 
 NGO-backed implementation of `INetworkSession` using `NetworkManager` purely for
 connections and binary messaging, keeping scene management disabled for multi-room isolation.
+
+#### `public int PingMs` _(Property)_
+
+_(Inherits interface/base documentation)_
+
+#### `public event Action<int> OnPingUpdated` _(Field)_
+
+_(Inherits interface/base documentation)_
+
+#### `public bool TryGetPingMs(out int pingMs)` _(Method)_
+
+_(Inherits interface/base documentation)_
 
 #### `public NgoNetworkSession(NetworkManager networkManager, MessageRegistry registry = null)` _(Constructor)_
 
