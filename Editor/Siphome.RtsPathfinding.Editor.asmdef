@@ -1,9 +1,7 @@
 {
     "name": "Siphome.NetSession.Editor",
     "rootNamespace": "Siphome.NetSession.Editor",
-    "references": [
-        "GUID:78bcbaad93e19284482d4119156f9f19"
-    ],
+    "references": [],
     "includePlatforms": [
         "Editor"
     ],
