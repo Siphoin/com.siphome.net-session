@@ -290,17 +290,17 @@ namespace Siphome.NetSession.Core.Rooms
         {
             return !_isDisposed && _stateMachine.TryEndGame();
         }
-
         /// <inheritdoc />
         public bool ReturnToLobby()
         {
-            if (_isDisposed || !_stateMachine.TryReturnToLobby())
+            if (_isDisposed || State != RoomState.PostGame)
             {
                 return false;
             }
 
+            // Reset readiness before broadcasting Lobby state transition so clients observe clean flags on arrival.
             ResetPlayerReadinessFlags();
-            return true;
+            return _stateMachine.TryReturnToLobby();
         }
 
         /// <inheritdoc />
@@ -352,8 +352,15 @@ namespace Siphome.NetSession.Core.Rooms
         {
             for (int i = 0; i < _players.Count; i++)
             {
-                _players[i].IsLobbyReady = false;
-                _players[i].IsLoaded = false;
+                SessionPlayer player = _players[i];
+                bool wasReady = player.IsLobbyReady;
+                player.IsLobbyReady = false;
+                player.IsLoaded = false;
+
+                if (wasReady)
+                {
+                    OnPlayerLobbyReadyChanged?.Invoke(player, false);
+                }
             }
         }
 

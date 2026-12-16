@@ -397,7 +397,7 @@ def main() -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     header = [
-        "# API Reference — `com.siphome.rts-pathfinding`",
+        "# API Reference — `com.siphome.net-session`",
         "",
         "_Auto-generated from XML documentation comments in `Runtime/`._",
         "",

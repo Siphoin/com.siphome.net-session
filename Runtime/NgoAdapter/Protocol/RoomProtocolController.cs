@@ -447,7 +447,8 @@ namespace Siphome.NetSession.NgoAdapter.Protocol
 
         private void HandleStartLoadingRequest(IRoomInstance room, PlayerId senderId, in StartRoomLoadingRequestMsg msg)
         {
-            if (room.HostPlayerId.IsValid && room.HostPlayerId != senderId)
+            // Server-owned rooms (no HostPlayerId) can only be started by server authority, not by arbitrary clients.
+            if (!room.HostPlayerId.IsValid || room.HostPlayerId != senderId)
             {
                 return;
             }

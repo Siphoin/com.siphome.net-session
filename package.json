@@ -9,6 +9,7 @@
     "email": "maxkosolapov01@gmail.com"
   },
   "dependencies": {
-    "com.unity.netcode.gameobjects": "2.14.0"
+    "com.unity.netcode.gameobjects": "2.14.0",
+    "com.unity.multiplayer.playmode": "1.3.3"
   }
 }

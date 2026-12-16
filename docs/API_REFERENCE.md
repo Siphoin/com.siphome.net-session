@@ -1,4 +1,4 @@
-# API Reference — `com.siphome.rts-pathfinding`
+# API Reference — `com.siphome.net-session`
 
 _Auto-generated from XML documentation comments in `Runtime/`._
 ## Siphome.NetSession.Core.Data — `Runtime/Core/Data/CustomDataContainer.cs`
@@ -1843,6 +1843,41 @@ Active network role of a session instance.
 - `Client = 1` — Pure remote client connected to a host or dedicated server.
 - `Host = 2` — Combined server and local player client.
 - `DedicatedServer = 3` — Headless authoritative server hosting one or more independent rooms.
+---
+
+## Siphome.NetSession.NgoAdapter — `Runtime/NgoAdapter/LocalDirectLobbyProvider.cs`
+
+### `public sealed class LocalDirectLobbyProvider : ILobbyProvider`
+
+Local Direct-IP / Localhost implementation of `ILobbyProvider` over `NgoNetworkSession`
+and `RoomProtocolController` for rapid debugging and Multiplayer Play Mode testing.
+
+#### `public LocalDirectLobbyProvider(INetworkSession session, RoomProtocolController protocol, SessionHostConfig defaultHostConfig = null)` _(Constructor)_
+
+Initializes a new `LocalDirectLobbyProvider`.
+
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `session` | `INetworkSession` | Network session instance. |
+| `protocol` | `RoomProtocolController` | Room synchronization controller attached to `session`. |
+| `defaultHostConfig` | `SessionHostConfig` | Optional default host configuration when creating a local host. |
+
+#### `public async Task<LobbyOperationResult> CreateLobbyAsync(RoomConfig config, CancellationToken cancellationToken = default)` _(Method)_
+
+_(Inherits interface/base documentation)_
+
+#### `public async Task<LobbyOperationResult> JoinLobbyAsync(RoomSummary summary, string playerName, CancellationToken cancellationToken = default)` _(Method)_
+
+_(Inherits interface/base documentation)_
+
+#### `public Task LeaveLobbyAsync(CancellationToken cancellationToken = default)` _(Method)_
+
+_(Inherits interface/base documentation)_
+
+#### `public async Task<IReadOnlyList<RoomSummary>> QueryLobbiesAsync(CancellationToken cancellationToken = default)` _(Method)_
+
+_(Inherits interface/base documentation)_
+
 ---
 
 ## Siphome.NetSession.NgoAdapter — `Runtime/NgoAdapter/NgoNetworkSession.cs`
