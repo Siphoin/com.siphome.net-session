@@ -103,7 +103,7 @@ Immutable identifier representing a connected player or transport client.
 
 Sentinel value representing an unassigned or invalid player identifier.
 
-#### `public bool IsValid` _(Property)_
+#### `public bool IsValid { get; }` _(Property)_
 
 Gets a value indicating whether this identifier refers to a valid player.
 
@@ -163,13 +163,13 @@ Returns a human-readable representation of this identifier.
 
 - **Returns:** Formatted identifier string.
 
-#### `public static bool operator` _(Field)_
+#### `public static bool operator ==(PlayerId left, PlayerId right)` _(Operator)_
 
 Checks equality between two `PlayerId` values.
 
 - **Returns:** True if equal.
 
-#### `public static bool operator !` _(Field)_
+#### `public static bool operator !=(PlayerId left, PlayerId right)` _(Operator)_
 
 Checks inequality between two `PlayerId` values.
 
@@ -199,7 +199,7 @@ Initializes a new `RoomId`.
 
 Gets the underlying numeric room identifier (0 indicates invalid).
 
-#### `public bool IsValid` _(Property)_
+#### `public bool IsValid { get; }` _(Property)_
 
 Gets a value indicating whether this identifier refers to a valid room.
 
@@ -235,13 +235,13 @@ Returns a human-readable representation of this identifier.
 
 - **Returns:** Formatted identifier string.
 
-#### `public static bool operator` _(Field)_
+#### `public static bool operator ==(RoomId left, RoomId right)` _(Operator)_
 
 Checks equality between two `RoomId` values.
 
 - **Returns:** True if equal.
 
-#### `public static bool operator !` _(Field)_
+#### `public static bool operator !=(RoomId left, RoomId right)` _(Operator)_
 
 Checks inequality between two `RoomId` values.
 
@@ -319,7 +319,7 @@ Subscribes a client-side handler for `T`.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `handler` | - | Callback invoked on arrival. |
+| `handler` | `ClientMessageHandler<T>` | Callback invoked on arrival. |
 
 #### `void UnsubscribeClient<T>(ClientMessageHandler<T> handler) where T : INetworkMessage, new()` _(Method)_
 
@@ -327,7 +327,7 @@ Unsubscribes a client-side handler for `T`.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `handler` | - | Previously registered callback. |
+| `handler` | `ClientMessageHandler<T>` | Previously registered callback. |
 
 #### `void SubscribeServerSession<T>(ServerSessionMessageHandler<T> handler) where T : INetworkMessage, new()` _(Method)_
 
@@ -335,7 +335,7 @@ Subscribes a server-side session-level handler for `T`.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `handler` | - | Callback invoked on arrival. |
+| `handler` | `ServerSessionMessageHandler<T>` | Callback invoked on arrival. |
 
 #### `void UnsubscribeServerSession<T>(ServerSessionMessageHandler<T> handler) where T : INetworkMessage, new()` _(Method)_
 
@@ -343,7 +343,7 @@ Unsubscribes a server-side session-level handler for `T`.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `handler` | - | Previously registered callback. |
+| `handler` | `ServerSessionMessageHandler<T>` | Previously registered callback. |
 
 #### `void SubscribeServerRoom<T>(ServerRoomMessageHandler<T> handler) where T : INetworkMessage, new()` _(Method)_
 
@@ -351,7 +351,7 @@ Subscribes a server-side room-routed handler for `T`.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `handler` | - | Callback invoked only when the sender belongs to an active room. |
+| `handler` | `ServerRoomMessageHandler<T>` | Callback invoked only when the sender belongs to an active room. |
 
 #### `void UnsubscribeServerRoom<T>(ServerRoomMessageHandler<T> handler) where T : INetworkMessage, new()` _(Method)_
 
@@ -359,7 +359,7 @@ Unsubscribes a server-side room-routed handler for `T`.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `handler` | - | Previously registered callback. |
+| `handler` | `ServerRoomMessageHandler<T>` | Previously registered callback. |
 
 ---
 
@@ -457,11 +457,11 @@ Reads a length-prefixed byte sequence into `destination`.
 
 Low-level packet transport sink bridging `INetworkMessageBus` to NGO or in-memory test loopback.
 
-#### `event Action<uint, IPacketReader> OnClientPacketReceived` _(Field)_
+#### `event Action<uint, IPacketReader> OnClientPacketReceived` _(Event)_
 
 Raised on the client when a packet arrives from the server as (messageId, reader).
 
-#### `event Action<PlayerId, uint, IPacketReader> OnServerPacketReceived` _(Field)_
+#### `event Action<PlayerId, uint, IPacketReader> OnServerPacketReceived` _(Event)_
 
 Raised on the server when a packet arrives from a client as (senderId, messageId, reader).
 
@@ -626,7 +626,7 @@ Initializes a new `MessageRegistry`.
 | :--- | :--- | :--- |
 | `initialCapacity` | `int` | Initial capacity for registered message types. |
 
-#### `public int Count` _(Property)_
+#### `public int Count { get; }` _(Property)_
 
 Gets the number of registered message types.
 
@@ -642,7 +642,7 @@ Registers message type `T` with an explicit wire identifier.
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `messageId` | - | Explicit non-zero wire identifier. |
+| `messageId` | `uint` | Explicit non-zero wire identifier. |
 
 #### `public bool TryGetMessageId<T>(out uint messageId) where T : INetworkMessage, new()` _(Method)_
 
@@ -650,7 +650,7 @@ Attempts to resolve the wire identifier for `T` in O(1) time with zero allocatio
 
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
-| `messageId` | - | Outputs the registered identifier. |
+| `messageId` | `out uint` | Outputs the registered identifier. |
 
 - **Returns:** True if registered; otherwise false.
 
@@ -747,7 +747,7 @@ Gets a value indicating whether at least one valid RTT sample has been measured.
 
 Gets the smoothed round-trip time in milliseconds, or -1 if unavailable.
 
-#### `public event Action<int> OnPingUpdated` _(Field)_
+#### `public event Action<int> OnPingUpdated` _(Event)_
 
 Raised when `CurrentPingMs` changes on a client.
 
@@ -824,15 +824,15 @@ Gets the per-room custom data container for game-specific metadata or state.
 
 Gets the isolated object scope belonging exclusively to this room.
 
-#### `event Action<RoomState, RoomState> OnStateChanged` _(Field)_
+#### `event Action<RoomState, RoomState> OnStateChanged` _(Event)_
 
 Raised whenever the room transitions between states as (previousState, nextState).
 
-#### `event Action<ISessionPlayer> OnPlayerJoined` _(Field)_
+#### `event Action<ISessionPlayer> OnPlayerJoined` _(Event)_
 
 Raised when a player joins this room.
 
-#### `event Action<ISessionPlayer> OnPlayerLeft` _(Field)_
+#### `event Action<ISessionPlayer> OnPlayerLeft` _(Event)_
 
 Raised when a player leaves or is removed from this room.
 
@@ -1012,19 +1012,19 @@ Multi-room coordinator managing room creation, destruction, player-to-room routi
 
 Gets the number of currently active rooms.
 
-#### `event Action<IRoomInstance> OnRoomCreated` _(Field)_
+#### `event Action<IRoomInstance> OnRoomCreated` _(Event)_
 
 Raised after a new room is created.
 
-#### `event Action<IRoomInstance> OnRoomDestroyed` _(Field)_
+#### `event Action<IRoomInstance> OnRoomDestroyed` _(Event)_
 
 Raised right before a room is destroyed and disposed.
 
-#### `event Action<IRoomInstance, ISessionPlayer> OnPlayerJoinedRoom` _(Field)_
+#### `event Action<IRoomInstance, ISessionPlayer> OnPlayerJoinedRoom` _(Event)_
 
 Raised after a player joins a room as (room, player).
 
-#### `event Action<IRoomInstance, ISessionPlayer> OnPlayerLeftRoom` _(Field)_
+#### `event Action<IRoomInstance, ISessionPlayer> OnPlayerLeftRoom` _(Event)_
 
 Raised after a player leaves a room as (room, player).
 
@@ -1216,7 +1216,7 @@ _(Inherits interface/base documentation)_
 
 _(Inherits interface/base documentation)_
 
-#### `public RoomState State` _(Property)_
+#### `public RoomState State { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
@@ -1228,35 +1228,35 @@ _(Inherits interface/base documentation)_
 
 _(Inherits interface/base documentation)_
 
-#### `public int PlayerCount` _(Property)_
+#### `public int PlayerCount { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public ICustomDataContainer CustomData` _(Property)_
+#### `public ICustomDataContainer CustomData { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public IRoomObjectContainer Objects` _(Property)_
+#### `public IRoomObjectContainer Objects { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<RoomState, RoomState> OnStateChanged` _(Field)_
+#### `public event Action<RoomState, RoomState> OnStateChanged` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<ISessionPlayer> OnPlayerJoined` _(Field)_
+#### `public event Action<ISessionPlayer> OnPlayerJoined` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<ISessionPlayer> OnPlayerLeft` _(Field)_
+#### `public event Action<ISessionPlayer> OnPlayerLeft` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<ISessionPlayer, bool> OnPlayerLobbyReadyChanged` _(Field)_
+#### `public event Action<ISessionPlayer, bool> OnPlayerLobbyReadyChanged` _(Event)_
 
 Raised when a player's lobby readiness changes as (player, isReady).
 
-#### `public event Action<ISessionPlayer> OnPlayerLoaded` _(Field)_
+#### `public event Action<ISessionPlayer> OnPlayerLoaded` _(Event)_
 
 Raised when a player reports completion of loading during `RoomState.Loading`.
 
@@ -1342,23 +1342,23 @@ Initializes a new `RoomManager`.
 | :--- | :--- | :--- |
 | `initialRoomCapacity` | `int` | Initial dictionary capacity for active rooms. |
 
-#### `public int RoomCount` _(Property)_
+#### `public int RoomCount { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<IRoomInstance> OnRoomCreated` _(Field)_
+#### `public event Action<IRoomInstance> OnRoomCreated` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<IRoomInstance> OnRoomDestroyed` _(Field)_
+#### `public event Action<IRoomInstance> OnRoomDestroyed` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<IRoomInstance, ISessionPlayer> OnPlayerJoinedRoom` _(Field)_
+#### `public event Action<IRoomInstance, ISessionPlayer> OnPlayerJoinedRoom` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<IRoomInstance, ISessionPlayer> OnPlayerLeftRoom` _(Field)_
+#### `public event Action<IRoomInstance, ISessionPlayer> OnPlayerLeftRoom` _(Event)_
 
 _(Inherits interface/base documentation)_
 
@@ -1414,7 +1414,7 @@ Initializes a new `RoomObjectContainer` owned by `ownerRoom`.
 | :--- | :--- | :--- |
 | `ownerRoom` | `IRoomInstance` | Owning room instance. |
 
-#### `public int Count` _(Property)_
+#### `public int Count { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
@@ -1483,15 +1483,15 @@ Initializes a new `RoomStateMachine` starting in `RoomState.Idle`.
 
 Gets the active state of the room.
 
-#### `public int PendingBarrierCount` _(Property)_
+#### `public int PendingBarrierCount { get; }` _(Property)_
 
 Gets the number of players still awaited at the loading barrier.
 
-#### `public event Action<RoomState, RoomState> OnStateChanged` _(Field)_
+#### `public event Action<RoomState, RoomState> OnStateChanged` _(Event)_
 
 Raised after any state transition as (previousState, newState).
 
-#### `public event Action OnLoadingBarrierCompleted` _(Field)_
+#### `public event Action OnLoadingBarrierCompleted` _(Event)_
 
 Raised when all awaited players complete loading and the barrier opens.
 
@@ -1593,7 +1593,7 @@ _(Inherits interface/base documentation)_
 
 _(Inherits interface/base documentation)_
 
-#### `public ICustomDataContainer CustomData` _(Property)_
+#### `public ICustomDataContainer CustomData { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
@@ -1681,7 +1681,7 @@ Gets the typed zero-allocation binary message bus.
 
 Gets the smoothed round-trip ping to the server in milliseconds for connected clients, or -1 if unavailable.
 
-#### `event Action<int> OnPingUpdated` _(Field)_
+#### `event Action<int> OnPingUpdated` _(Event)_
 
 Raised when the measured client `PingMs` changes.
 
@@ -1695,15 +1695,15 @@ Attempts to retrieve the current client-to-server ping in milliseconds.
 
 - **Returns:** True when running as a connected client with a measured RTT sample.
 
-#### `event Action<SessionConnectionState, SessionConnectionState> OnConnectionStateChanged` _(Field)_
+#### `event Action<SessionConnectionState, SessionConnectionState> OnConnectionStateChanged` _(Event)_
 
 Raised whenever `ConnectionState` changes as (previousState, newState).
 
-#### `event Action<PlayerId> OnClientConnected` _(Field)_
+#### `event Action<PlayerId> OnClientConnected` _(Event)_
 
 Raised on Host/Server when a remote or local transport client connects.
 
-#### `event Action<PlayerId> OnClientDisconnected` _(Field)_
+#### `event Action<PlayerId> OnClientDisconnected` _(Event)_
 
 Raised on Host/Server when a transport client disconnects.
 
@@ -2008,11 +2008,11 @@ _(Inherits interface/base documentation)_
 NGO-backed implementation of `INetworkSession` using `NetworkManager` purely for
 connections and binary messaging, keeping scene management disabled for multi-room isolation.
 
-#### `public int PingMs` _(Property)_
+#### `public int PingMs { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<int> OnPingUpdated` _(Field)_
+#### `public event Action<int> OnPingUpdated` _(Event)_
 
 _(Inherits interface/base documentation)_
 
@@ -2041,23 +2041,23 @@ _(Inherits interface/base documentation)_
 
 _(Inherits interface/base documentation)_
 
-#### `public IRoomService Rooms` _(Property)_
+#### `public IRoomService Rooms { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public INetworkMessageBus MessageBus` _(Property)_
+#### `public INetworkMessageBus MessageBus { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<SessionConnectionState, SessionConnectionState> OnConnectionStateChanged` _(Field)_
+#### `public event Action<SessionConnectionState, SessionConnectionState> OnConnectionStateChanged` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<PlayerId> OnClientConnected` _(Field)_
+#### `public event Action<PlayerId> OnClientConnected` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<PlayerId> OnClientDisconnected` _(Field)_
+#### `public event Action<PlayerId> OnClientDisconnected` _(Event)_
 
 _(Inherits interface/base documentation)_
 
@@ -2093,7 +2093,7 @@ Shuts down the session, detaches NGO callbacks, and disposes owned resources.
 
 Reusable `IPacketReader` adapter wrapping an incoming NGO `FastBufferReader`.
 
-#### `public int RemainingBytes` _(Property)_
+#### `public int RemainingBytes { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
@@ -2162,11 +2162,11 @@ Initializes a new `NgoPacketTransport` bound to a specific `NetworkManager` and 
 | `networkManager` | `NetworkManager` | Target NGO manager instance. |
 | `roomService` | `IRoomService` | Room service used to resolve room member client IDs for room-scoped broadcasts. |
 
-#### `public event Action<uint, IPacketReader> OnClientPacketReceived` _(Field)_
+#### `public event Action<uint, IPacketReader> OnClientPacketReceived` _(Event)_
 
 _(Inherits interface/base documentation)_
 
-#### `public event Action<PlayerId, uint, IPacketReader> OnServerPacketReceived` _(Field)_
+#### `public event Action<PlayerId, uint, IPacketReader> OnServerPacketReceived` _(Event)_
 
 _(Inherits interface/base documentation)_
 
@@ -2215,7 +2215,7 @@ Initializes a new `NgoPacketWriter` with persistent native buffer backing.
 | `initialCapacity` | `int` | Initial capacity in bytes. |
 | `maxCapacity` | `int` | Maximum auto-growth capacity in bytes. |
 
-#### `public int Length` _(Property)_
+#### `public int Length { get; }` _(Property)_
 
 _(Inherits interface/base documentation)_
 
@@ -2307,7 +2307,7 @@ Gets a value indicating whether this player completed loading at the barrier.
 
 Client-side mirror of the room the local player currently occupies, driven by server protocol snapshots.
 
-#### `public bool IsInRoom` _(Property)_
+#### `public bool IsInRoom { get; }` _(Property)_
 
 Gets a value indicating whether the local client is currently inside a room.
 
@@ -2331,27 +2331,27 @@ Gets the current synchronized `RoomState`.
 
 Gets the host player identifier, or `PlayerId.Invalid`.
 
-#### `public IReadOnlyList<ClientRoomPlayerInfo> Players` _(Property)_
+#### `public IReadOnlyList<ClientRoomPlayerInfo> Players { get; }` _(Property)_
 
 Gets a read-only list of players currently visible in the room.
 
-#### `public event Action<RoomId> OnJoinedRoom` _(Field)_
+#### `public event Action<RoomId> OnJoinedRoom` _(Event)_
 
 Raised when the local client joins a room.
 
-#### `public event Action<RoomId> OnLeftRoom` _(Field)_
+#### `public event Action<RoomId> OnLeftRoom` _(Event)_
 
 Raised when the local client leaves or is removed from the room.
 
-#### `public event Action<RoomState, RoomState> OnStateChanged` _(Field)_
+#### `public event Action<RoomState, RoomState> OnStateChanged` _(Event)_
 
 Raised when the synchronized room state changes as (previousState, newState).
 
-#### `public event Action<ClientRoomPlayerInfo> OnPlayerUpdated` _(Field)_
+#### `public event Action<ClientRoomPlayerInfo> OnPlayerUpdated` _(Event)_
 
 Raised when a player joins or updates their readiness state.
 
-#### `public event Action<PlayerId> OnPlayerRemoved` _(Field)_
+#### `public event Action<PlayerId> OnPlayerRemoved` _(Event)_
 
 Raised when a player is removed from the room.
 
